@@ -1,5 +1,18 @@
 export default function (Alpine) {
   Alpine.directive('ripple', (el, { modifiers }, { cleanup }) => {
+    function normalizeColor(value) {
+      if (typeof value !== 'string') return value;
+
+      let cleanValue = value;
+      const isHexPrefixed = value.startsWith('#') || value.startsWith('_');
+
+      if (isHexPrefixed) {
+        cleanValue = `#${value.substring(1)}`;
+      }
+
+      return cleanValue;
+    }
+
     function parseRippleModifiers(modifiers) {
       const keys = new Set(['duration', 'radius', 'color', 'timing', 'opacity']);
       const options = {};
@@ -11,7 +24,8 @@ export default function (Alpine) {
           continue;
         }
         if (keys.has(modifiers[i]) && i + 1 < modifiers.length) {
-          options[modifiers[i]] = modifiers[i + 1];
+          let rawValue = modifiers[i + 1];
+          options[modifiers[i]] = modifiers[i] === 'color' ? normalizeColor(rawValue) : rawValue;
           i++;
         }
       }
@@ -31,10 +45,13 @@ export default function (Alpine) {
       el.style.setProperty('--ripple-radius', options.radius.replace(/_/g, '.'));
     }
     if (options.color) {
-      const value = options.color.startsWith('--')
-        ? `var(${options.color})`
-        : options.color;
-      el.style.setProperty('--ripple-color', value);
+      let color;
+      if (options.color.startsWith('--')) {
+        color = `var(${options.color})`;
+      } else {
+        color = options.color;
+      }
+      el.style.setProperty('--ripple-color', color);
     }
     if (options.timing) {
       el.style.setProperty('--ripple-timing', options.timing);

@@ -1,7 +1,7 @@
 {
   "name": "alpinejs-ripple",
-  "version": "1.0.0",
-  "description": "DESCRIPTION",
+  "version": "1.0.1",
+  "description": "A simple yet powerful alpinejs directive to add ripple effects to any element using the ::before or ::after css selectors.",
   "keywords": [
     "Alpine",
     "Alpine JS",
